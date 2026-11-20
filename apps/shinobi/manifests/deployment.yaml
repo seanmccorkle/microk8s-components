@@ -5,6 +5,11 @@ metadata:
   name: shinobi
   labels:
     app: shinobi
+    environment: development
+    version: dev
+  annotations:
+    description: "Shinobi CCTV with hardware acceleration - DEV version"
+    image-source: "registry.gitlab.com/shinobi-systems/shinobi"
 spec:
   replicas: 1
   selector:
@@ -17,7 +22,8 @@ spec:
     spec:
       containers:
       - name: shinobi
-        image: registry.gitlab.com/shinobi-systems/shinobi:latest
+        image: registry.gitlab.com/shinobi-systems/shinobi:dev
+        imagePullPolicy: Always  # Always pull dev image to get latest changes
         ports:
         - containerPort: 8080
         env:
@@ -26,6 +32,11 @@ spec:
             secretKeyRef:
               name: shinobi-secrets
               key: plugin-keys
+        # Development mode settings
+        - name: NODE_ENV
+          value: "development"
+        - name: DEBUG
+          value: "true"
         # Enable hardware acceleration in Shinobi
         - name: ENABLE_HWACCEL
           value: "true"
@@ -34,6 +45,31 @@ spec:
           value: "vaapi"
         - name: LIBVA_DRIVER_NAME
           value: "iHD"  # Intel iHD driver for newer Intel GPUs
+        # Health checks for container lifecycle management
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        # Resource limits to prevent dev container from consuming all resources
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
         securityContext:
           privileged: true  # Required for hardware acceleration access
           supplementalGroups: [44, 991]  # video and render groups for /dev/dri access
