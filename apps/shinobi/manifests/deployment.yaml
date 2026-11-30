@@ -5,8 +5,8 @@ metadata:
   name: shinobi
   labels:
     app: shinobi
-    environment: development
-    version: dev
+    component: deployment
+    managed-by: kustomize
   annotations:
     description: "Shinobi CCTV with hardware acceleration - DEV version"
     image-source: "registry.gitlab.com/shinobi-systems/shinobi"
@@ -15,12 +15,14 @@ spec:
   selector:
     matchLabels:
       app: shinobi
-      environment: development
-      version: dev
+      component: deployment
+      managed-by: kustomize
   template:
     metadata:
       labels:
         app: shinobi
+        component: deployment
+        managed-by: kustomize 
     spec:
       containers:
       - name: shinobi
