@@ -3,6 +3,10 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: shinobi-pvc
+  labels:
+    app: shinobi
+    component: pv
+    managed-by: kustomize
 spec:
   accessModes:
     - ReadWriteOnce
