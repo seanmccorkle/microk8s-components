@@ -136,6 +136,7 @@ helmCharts:
 | external-secrets-operator | Kustomize+Helm | apps/external-secrets-operator | Active |
 | network-test | Path | apps/network-test | Active |
 | shinobi | Path | apps/shinobi | Disabled |
+| vault | Path | apps/vault | Active |
 
 **Notes:**
 - ESO uses Kustomize with `helmCharts` to pull the Helm chart from external repository
@@ -144,6 +145,7 @@ helmCharts:
 
 **Documentation:**
 - External Secrets Operator: [apps/external-secrets-operator/ESO.md](apps/external-secrets-operator/ESO.md)
+- Vault: [apps/vault/ESO.md](apps/vault/VAULT.md)
 
 ### Adding a New Application
 
