@@ -28,10 +28,137 @@ If you do not want your dashboard indexed by public search engines, install [Tai
 
 ## Hardware Acceleration
 
-```
+```bash
 sudo snap install ffmpeg
-kubectl apply -f manifests/secret.yaml
 ```
+
+## Vault Secret Management
+
+Shinobi uses HashiCorp Vault to securely manage API keys and credentials.
+
+### Prerequisites
+
+- Vault installed in Kubernetes cluster
+- Vault Agent Injector enabled
+- `vault` CLI tool installed
+
+### Quick Setup
+
+#### 1. Install Vault (if needed)
+
+```bash
+# Add HashiCorp Helm repo
+helm repo add hashicorp https://helm.releases.hashicorp.com
+helm repo update
+
+# Install Vault with Agent Injector
+helm install vault hashicorp/vault \
+  --namespace vault \
+  --create-namespace \
+  --set "server.dev.enabled=true" \
+  --set "injector.enabled=true"
+```
+
+#### 2. Configure Vault Authentication
+
+```bash
+# Port forward to Vault
+kubectl port-forward -n vault svc/vault 8200:8200 &
+
+# Set environment
+export VAULT_ADDR='http://127.0.0.1:8200'
+export VAULT_TOKEN='root'
+
+# Enable Kubernetes auth
+vault auth enable kubernetes
+
+# Configure auth
+vault write auth/kubernetes/config \
+  kubernetes_host="https://kubernetes.default.svc:443"
+```
+
+#### 3. Create Policy and Role
+
+```bash
+# Create policy
+cat <<EOF | vault policy write shinobi -
+path "secret/data/shinobi/*" {
+  capabilities = ["read"]
+}
+EOF
+
+# Create role
+vault write auth/kubernetes/role/shinobi \
+  bound_service_account_names=shinobi \
+  bound_service_account_namespaces=shinobi \
+  policies=shinobi \
+  ttl=24h
+```
+
+#### 4. Store Shinobi Secrets
+
+```bash
+# Enable KV v2 secrets engine
+vault secrets enable -path=secret kv-v2
+
+# Store plugin keys
+vault kv put secret/shinobi/plugin-keys \
+  keys='{"Motion":"YOUR-ACTUAL-MOTION-PLUGIN-KEY"}'
+
+# Verify
+vault kv get secret/shinobi/plugin-keys
+```
+
+#### 5. Deploy Shinobi
+
+```bash
+kubectl apply -k .
+```
+
+### Verify Vault Integration
+
+```bash
+# Check pod has vault containers
+kubectl get pods -n shinobi
+
+# Verify secret injection
+kubectl exec -n shinobi deployment/shinobi -- cat /vault/secrets/plugin-keys
+```
+
+### Rotating Secrets
+
+```bash
+# Update secret in Vault
+vault kv put secret/shinobi/plugin-keys \
+  keys='{"Motion":"NEW-KEY-HERE"}'
+
+# Restart deployment to pick up new secret
+kubectl rollout restart deployment/shinobi -n shinobi
+```
+
+### Troubleshooting
+
+```bash
+# Check vault-agent logs
+kubectl logs -n shinobi <pod-name> -c vault-agent-init
+kubectl logs -n shinobi <pod-name> -c vault-agent
+
+# Verify secret exists
+vault kv get secret/shinobi/plugin-keys
+
+# Check ServiceAccount
+kubectl get sa -n shinobi shinobi
+```
+
+### Fallback to Kubernetes Secrets
+
+If not using Vault:
+
+1. Rename `manifests/secret.yaml.example` to `manifests/secret.yaml`
+2. Update with your actual keys
+3. Uncomment in `kustomization.yaml`
+4. Remove Vault annotations from `deployment.yaml`
+5. Update env var to use `secretKeyRef`
 
 ## References
 [How to Access Shinobi outside your Network (LAN)](https://hub.shinobi.video/articles/view/pYUnteHIep5wUS0)<br>

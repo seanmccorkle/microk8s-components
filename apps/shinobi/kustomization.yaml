@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: shinobi
 
 resources:
+  - manifests/serviceaccount.yaml
   - manifests/deployment.yaml
   - manifests/ingress.yaml
   - manifests/middleware.yaml
@@ -11,5 +12,5 @@ resources:
   - manifests/pvc.yaml
   - manifests/pv-db.yaml
   - manifests/pvc-db.yaml
-  - manifests/secret.yaml
+  # - manifests/secret.yaml  # Commented out - now using Vault for secrets
   - manifests/service.yaml

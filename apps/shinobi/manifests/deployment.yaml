@@ -23,7 +23,17 @@ spec:
         app: shinobi
         component: deployment
         managed-by: kustomize
+      annotations:
+        # Vault Agent Injector annotations
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "shinobi"
+        vault.hashicorp.com/agent-inject-secret-plugin-keys: "secret/data/shinobi/plugin-keys"
+        vault.hashicorp.com/agent-inject-template-plugin-keys: |
+          {{- with secret "secret/data/shinobi/plugin-keys" -}}
+          {{ .Data.data.keys }}
+          {{- end -}}
     spec:
+      serviceAccountName: shinobi
       containers:
       - name: shinobi
         image: registry.gitlab.com/shinobi-systems/shinobi:dev
@@ -32,10 +42,9 @@ spec:
         - containerPort: 8080
         env:
         - name: PLUGIN_KEYS
-          valueFrom:
-            secretKeyRef:
-              name: shinobi-secrets
-              key: plugin-keys
+          value: "/vault/secrets/plugin-keys"
+        - name: PLUGIN_KEYS_FILE
+          value: "/vault/secrets/plugin-keys"
         # Development mode settings
         - name: NODE_ENV
           value: "development"
