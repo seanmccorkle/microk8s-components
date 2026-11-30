@@ -145,7 +145,7 @@ helmCharts:
 
 **Documentation:**
 - External Secrets Operator: [apps/external-secrets-operator/ESO.md](apps/external-secrets-operator/ESO.md)
-- Vault: [apps/vault/ESO.md](apps/vault/VAULT.md)
+- Vault: [apps/vault/VAULT.md](apps/vault/VAULT.md)
 
 ### Adding a New Application
 
