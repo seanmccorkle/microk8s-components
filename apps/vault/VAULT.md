@@ -42,10 +42,13 @@ Vault Server (dev mode)
    kubectl get crds | grep -E "(clustersecretstore|secretstore)"
    ```
    
-   If missing, install them:
+   If CRDs are missing, install them and execute a hard refresh:
    ```bash
    kubectl apply --server-side --force-conflicts \
      -f https://raw.githubusercontent.com/external-secrets/external-secrets/main/deploy/crds/bundle.yaml
+
+   kubectl get application -A
+   argocd app get external-secrets-operator --hard-refresh
    ```
 
 ### Deployment Behavior
