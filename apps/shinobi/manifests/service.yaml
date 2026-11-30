@@ -3,9 +3,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: shinobi-service
-  app: shinobi
-  component: service
-  managed-by: kustomize
+  labels:
+    app: shinobi
+    component: service
+    managed-by: kustomize
 spec:
   selector:
     app: shinobi
