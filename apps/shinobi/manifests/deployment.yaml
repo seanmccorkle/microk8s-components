@@ -22,7 +22,7 @@ spec:
       labels:
         app: shinobi
         component: deployment
-        managed-by: kustomize 
+        managed-by: kustomize
     spec:
       containers:
       - name: shinobi
