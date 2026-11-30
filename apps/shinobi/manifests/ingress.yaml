@@ -3,6 +3,9 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: shinobi-ingress
+  app: shinobi
+  component: ingress
+  managed-by: kustomize
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: shinobi-shinobi-buffering@kubernetescrd
 spec:

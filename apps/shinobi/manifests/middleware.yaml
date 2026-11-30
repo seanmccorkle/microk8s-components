@@ -3,6 +3,9 @@ apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: shinobi-buffering
+  app: shinobi
+  component: middleware
+  managed-by: kustomize
 spec:
   buffering:
     maxRequestBodyBytes: 0  # Unlimited - allows heavy camera data streams

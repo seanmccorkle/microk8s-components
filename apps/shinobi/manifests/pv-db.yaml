@@ -5,6 +5,8 @@ metadata:
   name: shinobi-db-pv
   labels:
     app: shinobi
+    component: pv
+    managed-by: kustomize
 spec:
   capacity:
     storage: 20Gi  # Database storage - adjust as needed
