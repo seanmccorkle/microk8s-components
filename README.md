@@ -135,17 +135,16 @@ helmCharts:
 |------|------|--------|--------|
 | external-secrets-operator | Kustomize+Helm | apps/external-secrets-operator | Active |
 | network-test | Path | apps/network-test | Active |
-| shinobi | Path | apps/shinobi | Disabled |
+| shinobi | Path | apps/shinobi | Active |
 | vault | Path | apps/vault | Active |
 
 **Notes:**
 - ESO uses Kustomize with `helmCharts` to pull the Helm chart from external repository
-- Sync-wave annotations are not supported by current ApplicationSet (simplified template)
-- Shinobi config has been disabled (`config.yaml.disabled`)
 
 **Documentation:**
 - External Secrets Operator: [apps/external-secrets-operator/ESO.md](apps/external-secrets-operator/ESO.md)
 - Vault: [apps/vault/VAULT.md](apps/vault/VAULT.md)
+- Shinobi: [apps/shinobi/SHINOBI.md](apps/shinobi/SHINOBI.md)
 
 ### Adding a New Application
 
