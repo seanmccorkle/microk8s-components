@@ -107,7 +107,7 @@ vault write auth/kubernetes/config \
 ```bash
 # Create policy for Shinobi secrets
 cat <<EOF | vault policy write shinobi -
-path "secret/data/shinobi/*" {
+path "secret/data/shinobi" {
   capabilities = ["read"]
 }
 EOF
@@ -291,8 +291,8 @@ spec:
   data:
     - secretKey: plugin-keys
       remoteRef:
-        key: shinobi/plugin-keys
-        property: keys
+        key: shinobi
+        property: plugin-keys
     - secretKey: db-password
       remoteRef:
         key: shinobi/database
