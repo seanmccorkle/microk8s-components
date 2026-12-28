@@ -8,6 +8,7 @@ metadata:
     component: deployment
     managed-by: kustomize
   annotations:
+    argocd.argoproj.io/sync-wave: "5"
     description: "Shinobi CCTV with hardware acceleration - DEV version"
     image-source: "registry.gitlab.com/shinobi-systems/shinobi"
 spec:
