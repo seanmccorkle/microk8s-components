@@ -37,6 +37,18 @@ spec:
             secretKeyRef:
               name: shinobi-secrets
               key: plugin-keys
+        # Database connection settings
+        - name: SQL_HOST
+          value: "mariadb.shinobi.svc.cluster.local"
+        - name: SQL_USER
+          value: "shinobi"
+        - name: SQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mariadb-secrets
+              key: user-password
+        - name: SQL_DATABASE
+          value: "shinobi"
         # Development mode settings
         - name: NODE_ENV
           value: "development"
@@ -81,8 +93,6 @@ spec:
         volumeMounts:
         - name: shinobi-storage
           mountPath: /home/Shinobi/videos
-        - name: shinobi-db
-          mountPath: /var/lib/mysql  # Persist embedded database
         # Intel Quick Sync / VA-API hardware acceleration
         - name: dev-dri
           mountPath: /dev/dri
@@ -94,9 +104,6 @@ spec:
       - name: shinobi-storage
         persistentVolumeClaim:
           claimName: shinobi-pvc
-      - name: shinobi-db
-        persistentVolumeClaim:
-          claimName: shinobi-db-pvc
       # Intel Quick Sync / VA-API device access
       - name: dev-dri
         hostPath:
