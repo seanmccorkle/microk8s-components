@@ -7,6 +7,9 @@ resources:
   - manifests/serviceaccount.yaml
   - manifests/secretstore.yaml
   - manifests/externalsecret.yaml
+  - manifests/mariadb-externalsecret.yaml
+  - manifests/mariadb-statefulset.yaml
+  - manifests/mariadb-service.yaml
   - manifests/deployment.yaml
   - manifests/ingress.yaml
   - manifests/middleware.yaml
