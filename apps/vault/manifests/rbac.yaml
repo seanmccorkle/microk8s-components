@@ -8,6 +8,9 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
 rules:
   - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
     resources: ["serviceaccounts"]
     verbs: ["get"]
   - apiGroups: ["authentication.k8s.io"]
@@ -15,7 +18,7 @@ rules:
     verbs: ["create"]
 
 ---
-# ClusterRoleBinding
+# ClusterRoleBinding for token reviewer
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -26,6 +29,23 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: vault-token-reviewer
+subjects:
+  - kind: ServiceAccount
+    name: vault
+    namespace: vault
+
+---
+# ClusterRoleBinding for auth delegator (required for Kubernetes auth)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vault-auth-delegator
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
 subjects:
   - kind: ServiceAccount
     name: vault
