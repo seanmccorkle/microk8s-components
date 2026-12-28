@@ -5,6 +5,8 @@ metadata:
   name: shinobi-db-pv
   labels:
     app: shinobi
+    component: pv
+    managed-by: kustomize
 spec:
   capacity:
     storage: 20Gi  # Database storage - adjust as needed
@@ -18,8 +20,8 @@ spec:
   nodeAffinity:
     required:
       nodeSelectorTerms:
-      - matchExpressions:
-        - key: kubernetes.io/hostname
-          operator: In
-          values:
-          - uno
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - uno
