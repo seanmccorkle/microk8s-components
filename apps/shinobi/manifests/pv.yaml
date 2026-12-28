@@ -7,6 +7,8 @@ metadata:
     app: shinobi
     component: pv
     managed-by: kustomize
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   capacity:
     storage: 1000Gi  # Adjust to match your available disk space
