@@ -5,6 +5,8 @@ metadata:
   name: shinobi-pv
   labels:
     app: shinobi
+    component: pv
+    managed-by: kustomize
 spec:
   capacity:
     storage: 1000Gi  # Adjust to match your available disk space
@@ -18,8 +20,8 @@ spec:
   nodeAffinity:
     required:
       nodeSelectorTerms:
-      - matchExpressions:
-        - key: kubernetes.io/hostname
-          operator: In
-          values:
-          - uno
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - uno
