@@ -31,16 +31,16 @@ spec:
         - containerPort: 3306
           name: mysql
         env:
-        - name: MYSQL_ROOT_PASSWORD
+        - name: MARIADB_ROOT_PASSWORD
           valueFrom:
             secretKeyRef:
               name: mariadb-secrets
               key: root-password
-        - name: MYSQL_DATABASE
+        - name: MARIADB_DATABASE
           value: shinobi
-        - name: MYSQL_USER
+        - name: MARIADB_USER
           value: shinobi
-        - name: MYSQL_PASSWORD
+        - name: MARIADB_PASSWORD
           valueFrom:
             secretKeyRef:
               name: mariadb-secrets
