@@ -38,16 +38,20 @@ spec:
               name: shinobi-secrets
               key: plugin-keys
         # Database connection settings
-        - name: SQL_HOST
+        - name: DB_TYPE
+          value: "mysql"
+        - name: DB_HOST
           value: "mariadb.shinobi.svc.cluster.local"
-        - name: SQL_USER
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_USER
           value: "shinobi"
-        - name: SQL_PASSWORD
+        - name: DB_PASSWORD
           valueFrom:
             secretKeyRef:
               name: mariadb-secrets
               key: user-password
-        - name: SQL_DATABASE
+        - name: DB_DATABASE
           value: "shinobi"
         # Development mode settings
         - name: NODE_ENV
