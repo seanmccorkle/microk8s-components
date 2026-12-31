@@ -9,7 +9,7 @@ metadata:
     managed-by: kustomize
   annotations:
     argocd.argoproj.io/sync-wave: "7"
-    #traefik.ingress.kubernetes.io/router.middlewares: shinobi-shinobi-buffering@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: shinobi-shinobi-buffering@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
