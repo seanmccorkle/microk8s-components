@@ -23,3 +23,10 @@ spec:
             name: shinobi-service
             port:
               number: 8080
+      - path: /super
+        pathType: Prefix
+        backend:
+          service:
+            name: shinobi-service
+            port:
+              number: 8080
