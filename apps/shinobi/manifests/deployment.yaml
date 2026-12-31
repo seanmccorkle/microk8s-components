@@ -104,6 +104,8 @@ spec:
         # resources:
         #   limits:
         #     nvidia.com/gpu: 1
+        - name: dev-shm
+          mountPath: /dev/shm
       volumes:
       - name: shinobi-storage
         persistentVolumeClaim:
@@ -113,3 +115,7 @@ spec:
         hostPath:
           path: /dev/dri
           type: Directory
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 2Gi
