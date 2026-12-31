@@ -12,7 +12,6 @@ resources:
   - manifests/mariadb-service.yaml
   - manifests/deployment.yaml
   - manifests/ingress.yaml
-  - manifests/middleware.yaml
   - manifests/pv.yaml
   - manifests/pvc.yaml
   - manifests/pv-db.yaml
