@@ -86,11 +86,11 @@ spec:
         # Resource limits to prevent dev container from consuming all resources
         resources:
           requests:
-            memory: "512Mi"
-            cpu: "500m"
+            memory: "4Gi"
+            cpu: "2"
           limits:
-            memory: "2Gi"
-            cpu: "2000m"
+            memory: "8Gi"
+            cpu: "4"
         securityContext:
           privileged: true  # Required for hardware acceleration access
           supplementalGroups: [44, 991]  # video and render groups for /dev/dri access
