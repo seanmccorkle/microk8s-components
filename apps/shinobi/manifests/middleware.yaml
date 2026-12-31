@@ -1,16 +1,16 @@
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: shinobi-buffering
-  labels:
-    app: shinobi
-    component: middleware
-    managed-by: kustomize
-  annotations:
-    argocd.argoproj.io/sync-wave: "6"
-spec:
-  buffering:
-    maxRequestBodyBytes: 0  # Unlimited - allows heavy camera data streams
-    memRequestBodyBytes: 2097152  # 2MB in memory buffer
-    retryExpression: "IsNetworkError() && Attempts() < 2"
+#---
+#apiVersion: traefik.io/v1alpha1
+#kind: Middleware
+#metadata:
+#  name: shinobi-buffering
+#  labels:
+#    app: shinobi
+#    component: middleware
+#    managed-by: kustomize
+#  annotations:
+#    argocd.argoproj.io/sync-wave: "6"
+#spec:
+#  buffering:
+#    maxRequestBodyBytes: 0  # Unlimited - allows heavy camera data streams
+#    memRequestBodyBytes: 2097152  # 2MB in memory buffer
+#    retryExpression: "IsNetworkError() && Attempts() < 2"
