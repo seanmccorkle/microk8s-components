@@ -17,3 +17,4 @@ resources:
   - manifests/pv-db.yaml
   - manifests/pvc-db.yaml
   - manifests/service.yaml
+  - manifests/middleware.yaml
