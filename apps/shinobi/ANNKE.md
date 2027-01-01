@@ -29,7 +29,7 @@ Set AAC because web browsers play AAC natively which allows Shinobi to pass audi
 Set both `Analyzation Duration` and `Probe Size` to 1000000 (1 million microseconds) as a starting baseline. According to the [Shinobi RTSP Camera Optimization Guide](https://docs.shinobi.video/faqs/optimize-rtsp-camera), these two settings control how long and how much data FFmpeg reads before locking onto the video and audio tracks. This baseline setting gives FFmpeg enough headroom to reliably detect both tracks without adding noticeable delay.
 
 | Connection Scenario | Analyzation Duration | Probe Size | Why Use This |
-| :--- | :---: | :---: | ---: |
+| :--- | :---: | :---: | :--- |
 | Standard / Recommended Baseline | 1000000 microseconds (1 second) | 1000000 bytes (~1 MB) | Reliably detects both 4K video and AAC audio streams while keeping startup fast. |
 | Optimal Local Wired Network | 0 | 32 | Lowest possible latency if camera connects immediately with zero dropped audio/video tracks. (i.e. directly wired) |
 | Slow / Unreliable Stream | 5000000 microseconds (5 seconds) | 5000000 bytes (~5 MB) | Matches FFmpeg's default; gives extra time to catch an I-frame if your camera is slow to respond. |
