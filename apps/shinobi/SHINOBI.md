@@ -37,90 +37,12 @@ sudo apt update
 sudo apt install -y intel-media-va-driver-non-free
 ```
 
-### Verify
-
-```bash
-ls -la /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
-
-LIBVA_DRIVER_NAME=iHD vainfo --display drm --device /dev/dri/renderD128
-Trying display: drm
-libva info: VA-API version 1.23.0
-libva info: User environment variable requested driver 'iHD'
-libva info: Trying to open /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
-libva info: Found init function __vaDriverInit_1_22
-libva info: va_openDriver() returns 0
-vainfo: VA-API version: 1.23 (libva 2.22.0)
-vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 26.1.2 ()
-vainfo: Supported profile and entrypoints
-      VAProfileNone                   :	VAEntrypointVideoProc
-      VAProfileNone                   :	VAEntrypointStats
-      VAProfileMPEG2Simple            :	VAEntrypointVLD
-      VAProfileMPEG2Simple            :	VAEntrypointEncSlice
-      VAProfileMPEG2Main              :	VAEntrypointVLD
-      VAProfileMPEG2Main              :	VAEntrypointEncSlice
-      VAProfileH264Main               :	VAEntrypointVLD
-      VAProfileH264Main               :	VAEntrypointEncSlice
-      VAProfileH264Main               :	VAEntrypointFEI
-      VAProfileH264Main               :	VAEntrypointEncSliceLP
-      VAProfileH264High               :	VAEntrypointVLD
-      VAProfileH264High               :	VAEntrypointEncSlice
-      VAProfileH264High               :	VAEntrypointFEI
-      VAProfileH264High               :	VAEntrypointEncSliceLP
-      VAProfileVC1Simple              :	VAEntrypointVLD
-      VAProfileVC1Main                :	VAEntrypointVLD
-      VAProfileVC1Advanced            :	VAEntrypointVLD
-      VAProfileJPEGBaseline           :	VAEntrypointVLD
-      VAProfileJPEGBaseline           :	VAEntrypointEncPicture
-      VAProfileH264ConstrainedBaseline:	VAEntrypointVLD
-      VAProfileH264ConstrainedBaseline:	VAEntrypointEncSlice
-      VAProfileH264ConstrainedBaseline:	VAEntrypointFEI
-      VAProfileH264ConstrainedBaseline:	VAEntrypointEncSliceLP
-      VAProfileVP8Version0_3          :	VAEntrypointVLD
-      VAProfileHEVCMain               :	VAEntrypointVLD
-      VAProfileHEVCMain               :	VAEntrypointEncSlice
-      VAProfileHEVCMain               :	VAEntrypointFEI
-      VAProfileHEVCMain               :	VAEntrypointEncSliceLP
-      VAProfileHEVCMain10             :	VAEntrypointVLD
-      VAProfileHEVCMain10             :	VAEntrypointEncSlice
-      VAProfileHEVCMain10             :	VAEntrypointEncSliceLP
-      VAProfileVP9Profile0            :	VAEntrypointVLD
-      VAProfileVP9Profile0            :	VAEntrypointEncSliceLP
-      VAProfileVP9Profile1            :	VAEntrypointVLD
-      VAProfileVP9Profile1            :	VAEntrypointEncSliceLP
-      VAProfileVP9Profile2            :	VAEntrypointVLD
-      VAProfileVP9Profile2            :	VAEntrypointEncSliceLP
-      VAProfileVP9Profile3            :	VAEntrypointVLD
-      VAProfileVP9Profile3            :	VAEntrypointEncSliceLP
-      VAProfileHEVCMain12             :	VAEntrypointVLD
-      VAProfileHEVCMain12             :	VAEntrypointEncSlice
-      VAProfileHEVCMain422_10         :	VAEntrypointVLD
-      VAProfileHEVCMain422_10         :	VAEntrypointEncSlice
-      VAProfileHEVCMain422_12         :	VAEntrypointVLD
-      VAProfileHEVCMain422_12         :	VAEntrypointEncSlice
-      VAProfileHEVCMain444            :	VAEntrypointVLD
-      VAProfileHEVCMain444            :	VAEntrypointEncSliceLP
-      VAProfileHEVCMain444_10         :	VAEntrypointVLD
-      VAProfileHEVCMain444_10         :	VAEntrypointEncSliceLP
-      VAProfileHEVCMain444_12         :	VAEntrypointVLD
-      VAProfileHEVCSccMain            :	VAEntrypointVLD
-      VAProfileHEVCSccMain            :	VAEntrypointEncSliceLP
-      VAProfileHEVCSccMain10          :	VAEntrypointVLD
-      VAProfileHEVCSccMain10          :	VAEntrypointEncSliceLP
-      VAProfileHEVCSccMain444         :	VAEntrypointVLD
-      VAProfileHEVCSccMain444         :	VAEntrypointEncSliceLP
-      VAProfileAV1Profile0            :	VAEntrypointVLD
-      VAProfileHEVCSccMain444_10      :	VAEntrypointVLD
-      VAProfileHEVCSccMain444_10      :	VAEntrypointEncSliceLP
-
-LIBVA_DRIVER_NAME=iHD strace -f -e trace=openat,ioctl vainfo --display drm --device /dev/dri/renderD128 2>&1 | tail -n 30
-
-```
-
 ### Confirm Device Exists
 
 #### Shinobi Container
 
 ```bash
+#
 kubectl exec -it -n shinobi deploy/shinobi -- ls -la /dev/dri
 total 0
 drwxr-xr-x   3 root root                 100 Nov  1 06:20 .
@@ -129,9 +51,11 @@ drwxr-xr-x   2 root root                 100 Nov  1 06:20 by-path
 crw-rw----+  1 root video           226,   1 Nov  4 20:10 card1
 crw-rw----+  1 root shinobi_dev_991 226, 128 Nov  4 20:10 renderD128
 
+#
 kubectl exec -it -n shinobi deploy/shinobi -- ls -la /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
 -rw-r--r-- 1 root root 14488216 Feb 18  2023 /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
 
+#
 kubectl exec -it -n shinobi deploy/shinobi -- env LIBVA_DRIVER_NAME=iHD ffmpeg -hide_banner -init_hw_device vaapi=va:/dev/dri/renderD128 -f lavfi -i nullsrc=s=1280x720 -t 1 -vf format=nv12,hwupload -c:v h264_vaapi -f null -
 
 Input #0, lavfi, from 'nullsrc=s=1280x720':
@@ -150,6 +74,7 @@ Output #0, null, to 'pipe:':
 frame=   25 fps=0.0 q=-0.0 Lsize=N/A time=00:00:01.00 bitrate=N/A speed=19.3x    
 video:1kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
 
+#
 kubectl exec -it -n shinobi deploy/shinobi -- ffmpeg -hide_banner -init_hw_device vaapi -f lavfi -i nullsrc=s=1280x720 -t 1 -vf format=nv12,hwupload -c:v h264_vaapi -f null -
 
 Input #0, lavfi, from 'nullsrc=s=1280x720':
@@ -171,6 +96,7 @@ video:1kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing ove
 
 #### Kubernetes Node
 ```
+#
 ls -la /dev/dri
 total 0
 drwxr-xr-x   3 root root        100 Nov  1 06:20 .
@@ -179,9 +105,11 @@ drwxr-xr-x   2 root root        100 Nov  1 06:20 by-path
 crw-rw----+  1 root video  226,   1 Nov  4 20:10 card1
 crw-rw----+  1 root render 226, 128 Nov  4 20:10 renderD128
 
+#
 ls -la /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
 -rw-r--r-- 1 root root 41623464 Feb 13  2026 /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
 
+#
 LIBVA_DRIVER_NAME=iHD strace -f -e trace=openat,ioctl vainfo --display drm --device /dev/dri/renderD128 2>&1 | tail -n 30
 VAProfileHEVCMain10             :	VAEntrypointEncSliceLP
       VAProfileVP9Profile0            :	VAEntrypointVLD
@@ -214,6 +142,7 @@ VAProfileHEVCMain10             :	VAEntrypointEncSliceLP
       VAProfileHEVCSccMain444_10      :	VAEntrypointEncSliceLP
 +++ exited with 0 +++
 
+#
 LIBVA_DRIVER_NAME=iHD vainfo --display drm --device /dev/dri/renderD128
 Trying display: drm
 libva info: VA-API version 1.23.0
