@@ -99,7 +99,7 @@ kubectl exec -it -n shinobi deploy/shinobi -- ls -la /dev/shm/streams
 
 If `.ts` and `.m3u8` (or `.mp4`) files are actively updating, under the monitor directory, then the backend is working properly
 
-If the folder is empty or frozen: Set Use Camera Timestamps to Yes under the monitor's Input settings as bad camera timestamps often cause FFmpeg to stay alive ("Watching") while dropping every single frame.
+If the folder is empty or frozen, set `Use Camera Timestamps` to `Yes` under the monitor's Input settings as bad camera timestamps often cause FFmpeg to stay alive ("Watching") while dropping every single frame.
 
 ### Verify Audio Track
 
