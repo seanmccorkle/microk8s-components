@@ -34,6 +34,8 @@ sudo snap install ffmpeg
 
 ### Confirm Device Exists
 
+#### Shinobi Container
+
 ```bash
 kubectl exec -it -n shinobi deploy/shinobi -- ls -la /dev/dri
 total 0
@@ -42,6 +44,17 @@ drwxr-xr-x  14 root root                4620 Dec 31 05:47 ..
 drwxr-xr-x   2 root root                 100 Nov  1 06:20 by-path
 crw-rw----+  1 root video           226,   1 Nov  4 20:10 card1
 crw-rw----+  1 root shinobi_dev_991 226, 128 Nov  4 20:10 renderD128
+```
+
+#### Kubernetes Node
+```
+ls -la /dev/dri
+total 0
+drwxr-xr-x   3 root root        100 Nov  1 06:20 .
+drwxr-xr-x  20 root root       4780 Dec  9 06:20 ..
+drwxr-xr-x   2 root root        100 Nov  1 06:20 by-path
+crw-rw----+  1 root video  226,   1 Nov  4 20:10 card1
+crw-rw----+  1 root render 226, 128 Nov  4 20:10 renderD128
 ```
 
 ### Test Device with FFmpeg
@@ -122,207 +135,6 @@ Input #0, rtsp, from 'rtsp://admin:<PASSWORD>@10.10.0.5:554/Streaming/Channels/1
 kubectl exec -it -n shinobi deploy/shinobi -- ffmpeg -loglevel debug -hwaccel vaapi -hwaccel_device /dev/dri/renderD128 -rtsp_transport tcp -i 'rtsp://admin:<PASSWORD>@10.10.0.5:554/Streaming/Channels/101' -t 5 -f null -
 
 kubectl exec -it -n shinobi deploy/shinobi -- ffmpeg -rtsp_transport tcp -vaapi_device /dev/dri/renderD128 -i 'rtsp://admin:<PASSWORD>@10.10.0.5:554/Streaming/Channels/101' -vf 'format=nv12,hwupload' -c:v h264_vaapi -c:a aac -b:a 128k -t 10 /tmp/test_with_audio.mp4
-```
-
-## Secret Management with External Secrets Operator
-
-Shinobi uses **External Secrets Operator (ESO)** to sync secrets from HashiCorp Vault into Kubernetes Secrets. This provides centralized secret management without sidecar containers.
-
-### Architecture
-
-```
-Vault (secret/shinobi/plugin-keys)
-  ↓ (ESO syncs every 1h)
-Kubernetes Secret (shinobi-secrets)
-  ↓ (secretKeyRef)
-Shinobi Pod (env: PLUGIN_KEYS)
-```
-
-### Prerequisites
-
-- HashiCorp Vault installed in Kubernetes cluster
-- External Secrets Operator installed
-- `vault` and `kubectl` CLI tools
-
-### Vault
-
-#### Install Vault (dev mode for testing)
-
-```bash
-helm install vault hashicorp/vault \
-  --namespace vault \
-  --create-namespace \
-  --set "server.dev.enabled=true" \
-  --set "server.dev.devRootToken=root"
-```
-
-#### Configure Vault Authentication
-
-```bash
-# Port forward to Vault
-kubectl port-forward -n vault svc/vault 8200:8200 &
-
-# Set environment
-export VAULT_ADDR='http://127.0.0.1:8200'
-export VAULT_TOKEN='root'
-
-# Enable Kubernetes auth
-vault auth enable kubernetes
-
-# Configure Kubernetes auth
-vault write auth/kubernetes/config \
-  kubernetes_host="https://kubernetes.default.svc:443"
-```
-
-#### Create Vault Policy and Role
-
-```bash
-# Create policy for Shinobi secrets
-cat <<EOF | vault policy write shinobi -
-path "secret/data/shinobi" {
-  capabilities = ["read"]
-}
-EOF
-
-# Create Kubernetes auth role
-# In UI bound_service_account_namespaces is defined as JSON
-# {"kubernetes.io/metadata.name":"shinobi"}
-vault write auth/kubernetes/role/shinobi \
-  bound_service_account_names=shinobi \
-  bound_service_account_namespaces=shinobi \
-  policies=shinobi \
-  ttl=24h
-```
-
-#### Store Secrets in Vault
-
-```bash
-# Enable KV v2 secrets engine (if not already enabled)
-vault secrets enable -path=secret kv-v2
-
-# Store Shinobi plugin keys
-vault kv put secret/shinobi/plugin-keys \
-  keys='{"Motion":"YOUR-ACTUAL-MOTION-PLUGIN-KEY"}'
-
-# Verify secret was stored
-vault kv get secret/shinobi/plugin-keys
-```
-
-### Rotating Secrets
-
-```bash
-# 1. Update secret in Vault
-vault kv put secret/shinobi/plugin-keys \
-  keys='{"Motion":"NEW-PLUGIN-KEY-HERE"}'
-
-# 2. Force immediate sync (optional - ESO syncs every 1h by default)
-kubectl annotate externalsecret -n shinobi shinobi-vault-secret \
-  force-sync=$(date +%s) --overwrite
-
-# 3. Wait for sync
-kubectl get externalsecret -n shinobi shinobi-vault-secret -w
-
-# 4. Restart deployment to use new secret
-kubectl rollout restart deployment/shinobi -n shinobi
-```
-
-### Troubleshooting
-
-#### ExternalSecret Not Syncing
-
-```bash
-# Check ExternalSecret status
-kubectl describe externalsecret -n shinobi shinobi-vault-secret
-
-# Check ESO controller logs
-kubectl logs -n external-secrets-system \
-  -l app.kubernetes.io/name=external-secrets
-
-# Common issues:
-# - SecretStore not ready
-# - Vault authentication failed
-# - Secret path doesn't exist in Vault
-```
-
-#### SecretStore Not Ready
-
-```bash
-# Check SecretStore status
-kubectl describe secretstore -n shinobi vault-backend
-
-# Verify ServiceAccount exists
-kubectl get sa -n shinobi shinobi
-
-# Check Vault role configuration
-vault read auth/kubernetes/role/shinobi
-
-# Test Vault connectivity from cluster
-kubectl run -it --rm debug --image=alpine --restart=Never -- sh
-# Inside pod:
-wget -O- http://vault.vault.svc.cluster.local:8200/v1/sys/health
-```
-
-#### Secret Not Found in Vault
-
-```bash
-# Verify secret exists
-vault kv get secret/shinobi/plugin-keys
-
-# Check exact path (KV v2 uses secret/data/<path>)
-vault kv get -format=json secret/shinobi/plugin-keys
-
-# Verify field name matches ExternalSecret spec
-```
-
-#### Pod Can't Access Secret
-
-```bash
-# Verify secret exists
-kubectl get secret -n shinobi shinobi-secrets
-
-# Check secret has correct key
-kubectl get secret -n shinobi shinobi-secrets \
-  -o jsonpath='{.data.plugin-keys}' | base64 -d
-
-# Verify deployment references correct secret/key
-kubectl get deployment -n shinobi shinobi -o yaml | grep -A 5 secretKeyRef
-```
-
-### Configuration Options
-
-#### Change Sync Interval
-
-Edit `manifests/externalsecret.yaml`:
-```yaml
-spec:
-  refreshInterval: 15m  # Default: 1h
-```
-
-#### Add More Secrets
-
-Edit `manifests/externalsecret.yaml`:
-```yaml
-spec:
-  data:
-    - secretKey: plugin-keys
-      remoteRef:
-        key: shinobi
-        property: plugin-keys
-    - secretKey: db-password
-      remoteRef:
-        key: shinobi/database
-        property: password
-```
-
-#### Use Different Vault Instance
-
-Edit `manifests/secretstore.yaml`:
-```yaml
-spec:
-  provider:
-    vault:
-      server: "https://vault.example.com:8200"
-      caBundle: <base64-encoded-ca-cert>
 ```
 
 ## References
